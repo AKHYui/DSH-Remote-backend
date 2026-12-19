@@ -7,7 +7,7 @@ FastAPI + SQLite 中继：桌面插件主动出站连入（WSS），手机以 HT
 
 - 一条**哑管道**：不解析、不落盘任何会话内容或模型输出；库里只有凭据哈希、设备行与审计摘要。
 - 桌面**不开放任何入站端口**：插件是主动拨号方，所以家用 NAT / 没有公网 IP 也能用。
-- 两条通道：插件 ↔ 中继 = WSS（`/api/v1/attach`）；手机 ↔ 中继 = HTTPS + SSE + WS。转发面是一张**白名单**（11 个 op），其余一律 `501 op_not_supported`；管理面没有 HTTP 接口，签发与吊销令牌都要在服务器上执行 CLI。
+- 两条通道：插件 ↔ 中继 = WSS/WS（`/api/v1/attach`）；手机 ↔ 中继 = HTTPS/HTTP + SSE + WS。转发面是一张**白名单**（见 `app/protocol.py` `ALLOWED_OPS`，覆盖会话管理、流式跟随、产物读取 `workspace.readFile`、Slash 指令 `commands.execute`、权限预设 `permissionPresets.*` 与日志导出 `session.exportLog`），其余一律 `501 op_not_supported`；管理面没有 HTTP 接口，签发与吊销令牌都要在服务器上执行 CLI。
 
 ## 架构
 
@@ -94,8 +94,7 @@ sudo openssl x509 -req -in server.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
 sudo chmod 600 ca.key server.key && sudo chmod 644 ca.crt server.crt
 ```
 
-- 客户端要信任 `ca.crt`：插件配 `tlsCaFile`，手机 App 把它打包进安装包。**`ca.key` 只留在这台服务器上**，不要进仓库、不要外发。
-- 用公网证书（Let's Encrypt 等）时：**完整链**写进 `certs/server.crt`、私钥写进 `certs/server.key`，并且**不要**放 `certs/ca.crt`（否则 `deploy.sh` 会再拼一次链）。
+- 客户端可通过三种方式信任中继：1）**公网证书**（Let's Encrypt 等，完整链写进 `certs/server.crt` + 私钥 `certs/server.key`，且**不要**放 `certs/ca.crt`）；2）**自建 CA / 自签证书**（插件在 DSH 设置面板粘贴 `ca.crt` 或配 `tlsCaFile`，App 端支持运行时导入 CA PEM 或首次连接指纹 TOFU 确认）；3）**明文 HTTP/WS**（仅限可信内网或本地调试，不提供证书启动 uvicorn 即可）。**`ca.key` 只留在这台服务器上**，不要进仓库、不要外发。
 
 ### 7. systemd
 **真正监听哪个地址取决于 `uvicorn --host/--port`**；下面是最小可用单元，`deploy.sh` 会写一份沙箱项更全的。
@@ -213,7 +212,7 @@ CLI 子命令（`python -m app.cli <子命令>`，可加 `--db <path>` 覆盖数
 ```bash
 cd /opt/dsh-backend
 .venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m pytest -q                    # 98 个用例
+.venv/bin/python -m pytest -q                    # 97 passed, 1 skipped
 DSH_PLUGIN_DIR=/path/to/DSH-Remote-plugin .venv/bin/python tools/e2e_smoke.py   # 跨语言端到端
 ```
 `e2e_smoke.py` 用真实插件驱动真实中继，需要插件检出（默认找 `../plugin`）。`pytest` 配置在 `pyproject.toml`。Windows 上把 `.venv/bin/python` 换成 `.venv\Scripts\python.exe`。
