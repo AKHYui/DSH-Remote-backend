@@ -85,6 +85,11 @@ OP_MODEL_CATALOG = "model.catalog"
 # conversation.
 OP_WORKSPACE_ARCHIVE_SESSION = "workspace.archiveSession"
 OP_WORKSPACE_UNARCHIVE_SESSION = "workspace.unarchiveSession"
+OP_WORKSPACE_READ_FILE = "workspace.readFile"
+OP_COMMANDS_EXECUTE = "commands.execute"
+OP_PERMISSION_PRESETS_CATALOG = "permissionPresets.catalog"
+OP_PERMISSION_PRESETS_SET = "permissionPresets.set"
+OP_SESSION_EXPORT_LOG = "session.exportLog"
 
 ALLOWED_OPS = frozenset(
     {
@@ -101,6 +106,11 @@ ALLOWED_OPS = frozenset(
         OP_MODEL_CATALOG,
         OP_WORKSPACE_ARCHIVE_SESSION,
         OP_WORKSPACE_UNARCHIVE_SESSION,
+        OP_WORKSPACE_READ_FILE,
+        OP_COMMANDS_EXECUTE,
+        OP_PERMISSION_PRESETS_CATALOG,
+        OP_PERMISSION_PRESETS_SET,
+        OP_SESSION_EXPORT_LOG,
     }
 )
 
