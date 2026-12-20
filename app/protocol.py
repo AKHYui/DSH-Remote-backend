@@ -221,7 +221,7 @@ def parse_plugin_frame(raw: str | bytes) -> PluginFrame:
         raise FrameError(ERR_UNKNOWN_FRAME, f"unsupported frame type {peek['t']!r}")
 
     try:
-        return _PLUGIN_FRAME_ADAPTER.validate_json(raw)
+        return _PLUGIN_FRAME_ADAPTER.validate_python(peek)
     except ValidationError as exc:
         raise FrameError(ERR_BAD_ARGS, f"invalid frame: {exc.error_count()} problem(s)") from exc
 

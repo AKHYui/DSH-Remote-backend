@@ -94,7 +94,8 @@ def relay_http_error(error: RelayError) -> HTTPException:
 
 
 def json_text(payload: dict[str, Any]) -> str:
-    return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    return text.encode("utf-8", errors="replace").decode("utf-8")
 
 
 def make_sender(ws: WebSocket) -> Callable[[dict[str, Any]], Awaitable[None]]:
@@ -615,6 +616,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                             "ignoring an unknown frame from %s: %s", device_id, exc.message
                         )
                         continue
+                    logger.warning(
+                        "bad frame from %s: %s (cause=%r, raw=%s)",
+                        device_id,
+                        exc.message,
+                        exc.__cause__,
+                        raw[:400],
+                    )
                     await send({"t": "bye", "code": exc.code, "message": exc.message})
                     break
                 if isinstance(inbound, P.PingFrame):
