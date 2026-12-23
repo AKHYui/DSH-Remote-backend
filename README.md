@@ -236,4 +236,4 @@ pyproject.toml       依赖与 Python 版本、pytest 配置；conftest.py 是�
 
 ## 许可
 
-MIT，见 [LICENSE](LICENSE)。
+MIT + NO CLAUDE (MITNC-1.0)，见 [LICENSE](LICENSE)。
